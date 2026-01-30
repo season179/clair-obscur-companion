@@ -1,0 +1,35 @@
+{
+  "expo": {
+    "name": "Clair Obscur",
+    "slug": "clair-obscur",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "newArchEnabled": true,
+    "scheme": "clair-obscur",
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#1a1a2e"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.clairobscur.app",
+      "infoPlist": {
+        "NSCameraUsageDescription": "This app needs camera access to photograph your Pictos screen for analysis.",
+        "NSPhotoLibraryUsageDescription": "This app needs photo library access to select screenshots of your Pictos screen."
+      }
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "This app needs access to your photos to analyze Pictos screenshots.",
+          "cameraPermission": "This app needs camera access to photograph your Pictos screen."
+        }
+      ]
+    ]
+  }
+}

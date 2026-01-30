@@ -54,10 +54,24 @@ Commands will be documented here once the apps are initialized.
 
 ### Mobile (`apps/mobile`)
 ```bash
-# TODO: Add after React Native initialization
+bun run ios        # Start iOS simulator
+bun run start      # Start Expo dev server
 ```
+
+**Environment Variables** (`.env`):
+- `EXPO_PUBLIC_USE_MOCK=true` - Use mock API for development
+- `EXPO_PUBLIC_API_URL=http://localhost:8787` - API endpoint URL
 
 ### API (`apps/api`)
 ```bash
-# TODO: Add after Hono initialization
+bun run dev        # Start local dev server (wrangler)
+bun run deploy     # Deploy to Cloudflare Workers
+bun run typecheck  # Run TypeScript type checking
 ```
+
+**Environment Variables** (set via `wrangler secret put`):
+- `AI_GATEWAY_API_KEY` - Vercel AI Gateway API key
+- `TAVILY_API_KEY` - Tavily search API key
+
+**Configuration** (`wrangler.toml`):
+- `AI_MODEL` - Model identifier (default: `anthropic/claude-sonnet-4`)

@@ -1,0 +1,5 @@
+{
+  "name": "clair-obscur",
+  "private": true,
+  "workspaces": ["apps/*", "packages/*"]
+}
