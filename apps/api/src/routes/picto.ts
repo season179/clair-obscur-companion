@@ -30,12 +30,12 @@ picto.post("/picto-analyses", async (c) => {
   try {
     // Stage 1: Analyze image
     console.log("[STAGE:analyzing] Started");
-    const pictos = await analyzeImage(body.image, c.env);
-    console.log(`[STAGE:analyzing] Complete - found ${pictos.length} Picto(s)`);
+    const { pictos, party } = await analyzeImage(body.image, c.env);
+    console.log(`[STAGE:analyzing] Complete - found ${pictos.length} Picto(s), ${party.length} party member(s)`);
 
     // Stage 2: Generate recommendations
     console.log("[STAGE:generating] Started");
-    const markdown = await generateWithAgent(pictos, c.env);
+    const markdown = await generateWithAgent(pictos, party, c.env);
     const markdownSize = Math.round((markdown.length / 1024) * 10) / 10;
     console.log(`[STAGE:generating] Complete - ${markdownSize}KB markdown`);
 

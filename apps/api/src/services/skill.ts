@@ -40,10 +40,13 @@ Available references:
       .describe("The reference file to read"),
   }),
   execute: async ({ reference }) => {
+    console.log(`[SKILL] Reading reference: ${reference}`);
     const content = REFERENCES[reference];
     if (!content) {
+      console.log(`[SKILL] Reference '${reference}' not found`);
       return { error: `Reference '${reference}' not found` };
     }
+    console.log(`[SKILL] Loaded ${content.length} characters from ${reference}`);
     return { content };
   },
 });

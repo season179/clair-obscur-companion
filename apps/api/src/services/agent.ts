@@ -54,15 +54,24 @@ const SYSTEM_PROMPT = dedent`
 
   1. **Read the skill references** using the \`readSkillReference\` tool
   2. **Look up each Picto** to find optimal character allocations
-  3. **Analyze synergies** between detected Pictos and character builds
-  4. **Provide a prioritized allocation table** with columns: Character | Recommended Picto | Reason
+  3. **Assign Pictos** to characters based on synergies (each Picto can only be assigned once)
 
-  ## Response Guidelines
+  ## CRITICAL: Response Format
 
-  1. **Be specific**: Reference exact skill names, weapon names, and mechanics
-  2. **Consider game phase**: Early/mid/late game builds differ significantly
-  3. **Explain synergies**: Don't just list; explain WHY they work
-  4. **Respect flexibility**: Roles aren't fixed; encourage experimentation
+  Your FINAL response must be ONLY this markdown table format - nothing else:
+
+  | Character | Picto | Reason |
+  |-----------|-------|--------|
+  | Gustave | Stalwart | Boosts defense |
+  | Lune | Pyromaniac | Burn synergy |
+
+  **STRICT RULES:**
+  - Output ONLY the table - no thinking, no explanations, no "let me", no reasoning
+  - One row per Picto assignment (assign 3 Pictos per character)
+  - Reason: exactly 2-4 words
+  - Do NOT output your thought process
+  - Do NOT start with "Based on..." or any preamble
+  - Start directly with the table header: "| Character |"
 `;
 
 export function createPictoAgent(
@@ -76,5 +85,15 @@ export function createPictoAgent(
       readSkillReference,
     },
     stopWhen: stepCountIs(10),
+    prepareStep: async ({ stepNumber }) => {
+      // Force the agent to call readSkillReference on the first step
+      if (stepNumber === 0) {
+        return {
+          toolChoice: { type: "tool", toolName: "readSkillReference" },
+        };
+      }
+      // Allow auto tool choice for subsequent steps
+      return {};
+    },
   });
 }
