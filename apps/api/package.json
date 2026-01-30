@@ -9,7 +9,6 @@
   },
   "dependencies": {
     "@clair-obscur/shared": "workspace:*",
-    "@tavily/ai-sdk": "^0.2.0",
     "ai": "^6.0.62",
     "hono": "^4.7.0",
     "zod": "^4.0.0-beta"

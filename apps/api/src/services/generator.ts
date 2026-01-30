@@ -6,7 +6,6 @@ import type { DetectedPicto } from "./vision";
 interface Env {
   AI_GATEWAY_API_KEY: string;
   AI_MODEL: string;
-  TAVILY_API_KEY: string;
 }
 
 export async function generateWithAgent(pictos: DetectedPicto[], env: Env) {
@@ -21,10 +20,10 @@ export async function generateWithAgent(pictos: DetectedPicto[], env: Env) {
     I have detected the following Pictos from a screenshot:
     ${pictos.map((p) => `- ${p.name}${p.description ? `: ${p.description}` : ""}`).join("\n")}
 
-    Please:
-    1. Search for information about each Picto's optimal character allocation
-    2. Research any synergies between these Pictos and specific characters/builds
-    3. Provide a prioritized allocation table with reasoning
+    Please read the 'pictos-luminas' skill reference and provide:
+    1. Optimal character allocation for each detected Picto
+    2. Synergies between the detected Pictos and character builds
+    3. A prioritized allocation table with reasoning
   `;
 
   console.log("[AGENT] Starting agent generation");
