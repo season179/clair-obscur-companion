@@ -29,7 +29,8 @@
           "photosPermission": "This app needs access to your photos to analyze Pictos screenshots.",
           "cameraPermission": "This app needs camera access to photograph your Pictos screen."
         }
-      ]
+      ],
+      "react-native-compressor"
     ]
   }
 }

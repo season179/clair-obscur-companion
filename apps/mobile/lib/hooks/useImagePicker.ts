@@ -1,8 +1,21 @@
 import { useState } from "react";
 import * as ImagePicker from "expo-image-picker";
+import { Image } from "react-native-compressor";
+import { File } from "expo-file-system";
 
 export function useImagePicker() {
   const [isLoading, setIsLoading] = useState(false);
+
+  const compressAndConvertToBase64 = async (uri: string): Promise<string> => {
+    const compressed = await Image.compress(uri, {
+      compressionMethod: "auto",
+      maxWidth: 1080,
+      quality: 0.8,
+    });
+
+    const file = new File(compressed);
+    return await file.base64();
+  };
 
   const takePhoto = async (): Promise<string | null> => {
     setIsLoading(true);
@@ -14,15 +27,14 @@ export function useImagePicker() {
 
       const result = await ImagePicker.launchCameraAsync({
         mediaTypes: ["images"],
-        quality: 0.8,
-        base64: true,
+        quality: 1,
       });
 
-      if (result.canceled || !result.assets[0]?.base64) {
+      if (result.canceled || !result.assets[0]?.uri) {
         return null;
       }
 
-      return result.assets[0].base64;
+      return await compressAndConvertToBase64(result.assets[0].uri);
     } finally {
       setIsLoading(false);
     }
@@ -39,15 +51,14 @@ export function useImagePicker() {
 
       const result = await ImagePicker.launchImageLibraryAsync({
         mediaTypes: ["images"],
-        quality: 0.8,
-        base64: true,
+        quality: 1,
       });
 
-      if (result.canceled || !result.assets[0]?.base64) {
+      if (result.canceled || !result.assets[0]?.uri) {
         return null;
       }
 
-      return result.assets[0].base64;
+      return await compressAndConvertToBase64(result.assets[0].uri);
     } finally {
       setIsLoading(false);
     }
