@@ -3,9 +3,13 @@ import { compressImage } from "../compression";
 
 interface UseImagePickerOptions {
   onImageSelected: (base64: string) => void;
+  onError?: (error: Error) => void;
 }
 
-export function useImagePicker({ onImageSelected }: UseImagePickerOptions) {
+export function useImagePicker({
+  onImageSelected,
+  onError,
+}: UseImagePickerOptions) {
   const inputRef = useRef<HTMLInputElement>(null);
 
   const openPicker = useCallback(() => {
@@ -22,13 +26,16 @@ export function useImagePicker({ onImageSelected }: UseImagePickerOptions) {
         onImageSelected(base64);
       } catch (error) {
         console.error("Failed to process image:", error);
+        onError?.(
+          error instanceof Error ? error : new Error("Failed to process image")
+        );
       }
 
       if (inputRef.current) {
         inputRef.current.value = "";
       }
     },
-    [onImageSelected]
+    [onImageSelected, onError]
   );
 
   const ImageInput = useCallback(

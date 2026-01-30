@@ -1,3 +1,4 @@
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "../components/Button";
 import { CameraCapture } from "../components/CameraCapture";
@@ -6,13 +7,27 @@ import { useCamera } from "../lib/hooks/useCamera";
 
 export function Home() {
   const navigate = useNavigate();
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (error) {
+      const timer = setTimeout(() => setError(null), 5000);
+      return () => clearTimeout(timer);
+    }
+  }, [error]);
 
   const handleImageReady = (base64: string) => {
     navigate("/processing", { state: { image: base64 } });
   };
 
+  const handleImageError = (err: Error) => {
+    setError("Failed to process image. Please try a different file.");
+    console.error("Image processing error:", err);
+  };
+
   const { openPicker, ImageInput } = useImagePicker({
     onImageSelected: handleImageReady,
+    onError: handleImageError,
   });
 
   const { isOpen, openCamera, closeCamera, handleCapture } = useCamera({
@@ -45,6 +60,12 @@ export function Home() {
         <p className="text-center text-text-muted text-sm mt-8">
           Take a photo of your Pictos screen for personalized suggestions
         </p>
+
+        {error && (
+          <div className="mt-4 p-3 bg-red-500/10 border border-red-500/30 rounded-lg">
+            <p className="text-red-400 text-sm text-center">{error}</p>
+          </div>
+        )}
       </div>
 
       <ImageInput />
