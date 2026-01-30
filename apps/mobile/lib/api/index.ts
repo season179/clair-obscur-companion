@@ -1,17 +1,14 @@
-import type { SSEEvent, ErrorCode } from "@clair-obscur/shared";
 import { analyzeMockImage } from "./mock";
-import { analyzeRealImage } from "./client";
+import { analyzeRealImage, type AnalysisResult } from "./client";
 
 const USE_MOCK = process.env.EXPO_PUBLIC_USE_MOCK === "true";
 
-export function analyzeImage(
-  image: string,
-  onEvent: (event: SSEEvent) => void,
-  onError: (code: ErrorCode) => void
-): () => void {
+export type { AnalysisResult };
+
+export function analyzeImage(image: string): Promise<AnalysisResult> {
   if (USE_MOCK) {
-    return analyzeMockImage(image, onEvent, onError);
+    return analyzeMockImage(image);
   } else {
-    return analyzeRealImage(image, onEvent, onError);
+    return analyzeRealImage(image);
   }
 }

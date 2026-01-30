@@ -27,6 +27,7 @@ export async function generateWithAgent(pictos: DetectedPicto[], env: Env) {
     3. Provide a prioritized allocation table with reasoning
   `;
 
-  console.log("[AGENT] Starting agent stream");
-  return agent.stream({ prompt });
+  console.log("[AGENT] Starting agent generation");
+  const result = await agent.generate({ prompt });
+  return result.text;
 }

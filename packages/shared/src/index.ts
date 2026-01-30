@@ -1,4 +1,4 @@
-export type { PictoAnalysisRequest } from "./types/api";
+export type { PictoAnalysisRequest, PictoAnalysisResponse } from "./types/api";
 export type {
   ProgressStage,
   ProgressEvent,

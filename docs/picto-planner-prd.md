@@ -151,7 +151,7 @@ data: {"stage": "complete", "markdown": "## Suggested Picto Allocation\n\n| Char
 
 ## Technical Constraints
 
-- **Mobile**: React Native, iOS only, Expo recommended
+- **Mobile**: React Native, iOS only, Expo (development build required)
 - **Backend**: Hono on Cloudflare Workers
 - **AI**: Vercel AI SDK (model configured by user, not hardcoded)
 - **Search**: Tavily or Brave Search API

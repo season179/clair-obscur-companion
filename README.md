@@ -16,10 +16,13 @@ AI-powered companion app for "Clair Obscur: Expedition 33". Photograph your Pict
 # Install dependencies
 bun install
 
-# Start mobile app (with mock API)
+# Build and run mobile app (requires Xcode)
 cd apps/mobile
-bun run ios
+bunx expo prebuild
+bunx expo run:ios
 ```
+
+> **Note**: This app requires a development build (not Expo Go) due to native modules like `react-native-compressor`.
 
 The app launches with mock mode enabled by default, so you can test the full flow without setting up the backend.
 
@@ -40,10 +43,14 @@ packages/
 ```bash
 cd apps/mobile
 
-# Start iOS simulator
-bun run ios
+# First time: generate native project and build
+bunx expo prebuild
+bunx expo run:ios
 
-# Or start Expo dev server only
+# Subsequent runs: just rebuild
+bunx expo run:ios
+
+# Or start Expo dev server only (after initial build)
 bun run start
 ```
 
