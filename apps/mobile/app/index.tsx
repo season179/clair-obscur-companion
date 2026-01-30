@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { View, StyleSheet, Text } from "react-native";
 import { useRouter } from "expo-router";
 import { useImagePicker } from "../lib/hooks/useImagePicker";
@@ -7,12 +8,14 @@ import { colors } from "../lib/theme";
 export default function HomeScreen() {
   const router = useRouter();
   const { takePhoto, pickFromLibrary, isLoading } = useImagePicker();
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleImageCapture = async (source: "camera" | "library") => {
     const base64 =
       source === "camera" ? await takePhoto() : await pickFromLibrary();
 
     if (base64) {
+      setIsSubmitting(true);
       router.push({
         pathname: "/processing",
         params: { image: base64 },
@@ -33,13 +36,15 @@ export default function HomeScreen() {
         <Button
           title="Take Photo"
           onPress={() => handleImageCapture("camera")}
-          disabled={isLoading}
+          disabled={isLoading || isSubmitting}
+          loading={isLoading || isSubmitting}
           variant="primary"
         />
         <Button
           title="Choose from Library"
           onPress={() => handleImageCapture("library")}
-          disabled={isLoading}
+          disabled={isLoading || isSubmitting}
+          loading={isLoading || isSubmitting}
           variant="secondary"
         />
       </View>

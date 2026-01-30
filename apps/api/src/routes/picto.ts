@@ -3,9 +3,8 @@ import { streamSSE } from "hono/streaming";
 import type { ProgressEvent, CompleteEvent } from "@clair-obscur/shared";
 import { validateRequest } from "../lib/validation";
 import { analyzeImage } from "../services/vision";
-import { searchPictoInfo } from "../services/search";
-import { generateSuggestions } from "../services/generator";
-import { AppError, handleError } from "../lib/errors";
+import { generateWithAgent } from "../services/generator";
+import { handleError } from "../lib/errors";
 
 type Bindings = {
   AI_GATEWAY_API_KEY: string;
@@ -16,17 +15,26 @@ type Bindings = {
 const picto = new Hono<{ Bindings: Bindings }>();
 
 picto.post("/picto-analyses", async (c) => {
+  const startTime = Date.now();
+
   // 1. Validate request
   const body = await c.req.json();
+  const imageSize = body.image ? Math.round(body.image.length / 1024) : 0;
+  console.log(`[REQUEST] POST /v1/picto-analyses - image size: ${imageSize}KB`);
+
   const validationError = validateRequest(body);
   if (validationError) {
+    console.log(`[REQUEST] Validation failed: ${JSON.stringify(validationError)}`);
     return c.json(validationError, 400);
   }
 
   // 2. Stream SSE response
   return streamSSE(c, async (stream) => {
+    // All stages (vision, agent stream) are wrapped in this try-catch.
+    // Errors at any point are caught and sent as SSE error events.
     try {
       // Stage 1: Analyze image
+      console.log("[STAGE:analyzing] Started");
       const progressAnalyzing: ProgressEvent = {
         type: "progress",
         stage: "analyzing",
@@ -38,44 +46,58 @@ picto.post("/picto-analyses", async (c) => {
       });
 
       const pictos = await analyzeImage(body.image, c.env);
+      console.log(`[STAGE:analyzing] Complete - found ${pictos.length} Picto(s)`);
 
-      // Stage 2: Search
+      // Stage 2: Agent searches for game info
+      console.log("[STAGE:searching] Started");
       const progressSearching: ProgressEvent = {
         type: "progress",
         stage: "searching",
-        message: `Found ${pictos.length} Picto(s). Searching for game data...`,
+        message: `Found ${pictos.length} Picto(s). Searching for game info...`,
       };
       await stream.writeSSE({
         event: "progress",
         data: JSON.stringify(progressSearching),
       });
 
-      const searchResults = await searchPictoInfo(pictos, c.env);
-
-      // Stage 3: Generate
+      // Stage 3: Agent generates recommendations
+      console.log("[STAGE:generating] Started");
       const progressGenerating: ProgressEvent = {
         type: "progress",
         stage: "generating",
-        message: "Generating allocation suggestions...",
+        message: "Generating allocation recommendations...",
       };
       await stream.writeSSE({
         event: "progress",
         data: JSON.stringify(progressGenerating),
       });
 
-      const markdown = await generateSuggestions(pictos, searchResults, c.env);
+      const agentStream = await generateWithAgent(pictos, c.env);
+      let fullText = "";
+
+      // Collect agent text output
+      for await (const chunk of agentStream.textStream) {
+        fullText += chunk;
+      }
+
+      const markdownSize = Math.round((fullText.length / 1024) * 10) / 10;
+      console.log(`[STAGE:generating] Complete - ${markdownSize}KB markdown`);
 
       // Complete
       const complete: CompleteEvent = {
         type: "complete",
-        markdown,
+        markdown: fullText,
       };
       await stream.writeSSE({
         event: "complete",
         data: JSON.stringify(complete),
       });
+
+      const totalTime = Date.now() - startTime;
+      console.log(`[REQUEST] Complete - total: ${totalTime}ms`);
     } catch (error) {
       const { response } = handleError(error);
+      console.log(`[ERROR] Stage failed - Code: ${response.error.code}, Message: ${response.error.message}`);
       await stream.writeSSE({
         event: "error",
         data: JSON.stringify(response),

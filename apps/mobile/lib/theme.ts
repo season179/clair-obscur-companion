@@ -7,8 +7,8 @@ export const colors = {
 
   // Text colors
   textBright: "#ffffff",
-  text: "#e0e0e0",
-  textMuted: "#a0a0a0",
+  text: "#f0f0f0",
+  textMuted: "#b0b0b0",
   textDisabled: "#6a6a7a",
 
   // Brand colors

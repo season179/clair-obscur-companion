@@ -2,6 +2,8 @@
 
 AI-powered companion app for "Clair Obscur: Expedition 33". Photograph your Pictos screen and get optimal allocation suggestions.
 
+> **Documentation**: [Product Requirements](./docs/picto-planner-prd.md) | [Agent Guidelines](./AGENTS.md)
+
 ## Prerequisites
 
 - [Bun](https://bun.sh/) (v1.0+)

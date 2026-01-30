@@ -1,57 +1,32 @@
-import { generateText, createGateway } from "ai";
-import { AppError } from "../lib/errors";
+import { createGateway } from "ai";
+import dedent from "dedent";
+import { createPictoAgent } from "./agent";
 import type { DetectedPicto } from "./vision";
-import type { SearchResult } from "./search";
 
 interface Env {
   AI_GATEWAY_API_KEY: string;
   AI_MODEL: string;
+  TAVILY_API_KEY: string;
 }
 
-export async function generateSuggestions(
-  pictos: DetectedPicto[],
-  searchResults: SearchResult[],
-  env: Env
-): Promise<string> {
+export async function generateWithAgent(pictos: DetectedPicto[], env: Env) {
   const gateway = createGateway({
     apiKey: env.AI_GATEWAY_API_KEY,
   });
 
-  const context = searchResults
-    .map(
-      (r) =>
-        `## ${r.pictoName}\nRecommendations: ${r.recommendations.join(". ")}\nSources: ${r.sources.join(", ")}`
-    )
-    .join("\n\n");
+  console.log(`[AGENT] Creating agent for ${pictos.length} Picto(s)`);
+  const agent = createPictoAgent(gateway, env);
 
-  try {
-    const { text } = await generateText({
-      model: gateway(env.AI_MODEL),
-      messages: [
-        {
-          role: "system",
-          content: `You are an expert on "Clair Obscur: Expedition 33". Generate helpful Picto allocation suggestions based on the detected Pictos and search results provided. Format your response in clear markdown with tables where appropriate.`,
-        },
-        {
-          role: "user",
-          content: `Based on the following detected Pictos and research, provide allocation suggestions:
+  const prompt = dedent`
+    I have detected the following Pictos from a screenshot:
+    ${pictos.map((p) => `- ${p.name}${p.description ? `: ${p.description}` : ""}`).join("\n")}
 
-**Detected Pictos:**
-${pictos.map((p) => `- ${p.name}${p.description ? `: ${p.description}` : ""}`).join("\n")}
+    Please:
+    1. Search for information about each Picto's optimal character allocation
+    2. Research any synergies between these Pictos and specific characters/builds
+    3. Provide a prioritized allocation table with reasoning
+  `;
 
-**Research Results:**
-${context}
-
-Please provide:
-1. A brief summary of the detected Pictos
-2. A table with columns: Character | Recommended Picto | Reason
-3. Any synergy tips or additional recommendations`,
-        },
-      ],
-    });
-
-    return text;
-  } catch (error) {
-    throw new AppError("GENERATION_FAILED", "Failed to generate suggestions");
-  }
+  console.log("[AGENT] Starting agent stream");
+  return agent.stream({ prompt });
 }

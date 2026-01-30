@@ -1,5 +1,7 @@
 # Picto Planner PRD
 
+> For development setup and commands, see [README.md](../README.md).
+
 ## Overview
 
 **Product**: Clair Obscur - AI Companion App

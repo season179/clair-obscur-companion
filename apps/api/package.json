@@ -9,14 +9,14 @@
   },
   "dependencies": {
     "@clair-obscur/shared": "workspace:*",
-    "@tavily/core": "^0.5.0",
+    "@tavily/ai-sdk": "^0.2.0",
     "ai": "^6.0.62",
     "hono": "^4.7.0",
     "zod": "^4.0.0-beta"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^4.20250121.0",
-    "typescript": "^5.7.3",
-    "wrangler": "^3.105.0"
+    "dedent": "^1.7.1",
+    "typescript": "^5.7.3"
   }
 }

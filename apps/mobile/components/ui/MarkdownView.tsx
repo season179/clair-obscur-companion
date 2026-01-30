@@ -1,5 +1,5 @@
 import { StyleSheet } from "react-native";
-import { Markdown } from "@docren/react-native-markdown";
+import Markdown from "react-native-markdown-display";
 import { colors } from "../../lib/theme";
 
 interface MarkdownViewProps {
@@ -7,12 +7,7 @@ interface MarkdownViewProps {
 }
 
 export function MarkdownView({ content }: MarkdownViewProps) {
-  return (
-    <Markdown
-      markdown={content}
-      styles={styles}
-    />
-  );
+  return <Markdown style={styles}>{content}</Markdown>;
 }
 
 const styles = StyleSheet.create({
@@ -74,6 +69,8 @@ const styles = StyleSheet.create({
     padding: 12,
     fontWeight: "bold",
     color: colors.textBright,
+    borderWidth: 1,
+    borderColor: colors.border,
   },
   tr: {
     borderBottomWidth: 1,
@@ -82,6 +79,8 @@ const styles = StyleSheet.create({
   td: {
     padding: 12,
     color: colors.text,
+    borderWidth: 1,
+    borderColor: colors.border,
   },
   code_inline: {
     backgroundColor: colors.backgroundSecondary,
@@ -91,11 +90,19 @@ const styles = StyleSheet.create({
     borderRadius: 4,
     fontFamily: "monospace",
   },
+  fence: {
+    backgroundColor: colors.backgroundSecondary,
+    padding: 12,
+    borderRadius: 8,
+    marginVertical: 8,
+    color: colors.text,
+  },
   code_block: {
     backgroundColor: colors.backgroundSecondary,
     padding: 12,
     borderRadius: 8,
     marginVertical: 8,
+    color: colors.text,
   },
   blockquote: {
     backgroundColor: colors.backgroundSecondary,

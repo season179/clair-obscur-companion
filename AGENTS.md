@@ -1,77 +1,51 @@
 # AGENTS.md
 
-This file provides guidance to AI coding agents when working with code in this repository.
+This file provides guidance to AI coding agents working with this repository.
+
+For setup instructions and commands, see [README.md](./README.md).
+For product requirements and API contract, see [docs/picto-planner-prd.md](./docs/picto-planner-prd.md).
 
 ## Project Overview
 
-Clair Obscur is an AI-powered companion app for the game "Clair Obscur: Expedition 33". It helps gamers by analyzing in-game screenshots and providing strategic suggestions.
-
-**MVP Focus**: Picto planning - users photograph their TV/monitor showing the Pictos screen, and the app suggests optimal Picto allocation to characters.
+**Clair Obscur** is an AI-powered companion app for "Clair Obscur: Expedition 33". Users photograph their TV/monitor showing the Pictos screen, and the app suggests optimal Picto allocation to characters.
 
 ## Architecture
 
 ```
 apps/
-  mobile/    # React Native (iOS) - camera, photo capture, markdown rendering
-  api/       # Hono on Cloudflare Workers - image analysis, web search, AI processing
-packages/    # Shared code (types, utilities)
+  mobile/    # React Native (Expo) - camera, photo picker, SSE client, markdown rendering
+  api/       # Hono on Cloudflare Workers - vision analysis, web search, AI generation
+packages/
+  shared/    # Shared TypeScript types (@clair-obscur/shared)
 ```
 
-### Data Flow (MVP)
+### Data Flow
 
 ```
-User takes photo → Mobile app → Cloudflare Worker → Vision model (AI SDK)
-                                                  → Web search (Tavily/Brave)
-                                                  → Returns markdown
-                                    Mobile app ← Renders markdown (text + tables)
+User takes photo → Mobile app → POST /v1/picto-analyses → Vision model (AI SDK)
+                                         │                → Web search (Tavily)
+                                         │                → Generate markdown
+                                         └── SSE stream ← Progress events + final markdown
 ```
 
 ## Tech Stack
 
-- **Mobile**: React Native (iOS only for MVP)
-- **Backend**: Hono on Cloudflare Workers
-- **AI**: Vercel AI SDK with vision model (user-configured, do NOT hardcode or suggest models)
-- **Search**: Tavily or Brave Search API for game information
-- **Output**: Markdown format
+- **Mobile**: React Native, Expo SDK 54, Expo Router, TypeScript
+- **Backend**: Hono, Cloudflare Workers, Vercel AI SDK v6
+- **Search**: Tavily API (`@tavily/core`)
+- **Package Manager**: Bun with workspaces
 
-## MVP Constraints
+## Guidelines for AI Agents
 
-- No authentication (anonymous usage)
-- No history/persistence
-- No rate limiting
-- Single user testing
-- Best-effort image recognition with error handling
+### Do
 
-## Important Guidelines
-
-- **Never suggest or change AI models** - the user will configure models manually
-- Game knowledge comes from web search APIs, not hardcoded data
+- Reference [README.md](./README.md) for commands and environment setup
+- Use the shared types from `@clair-obscur/shared` for API contracts
 - Handle vision model failures gracefully with user-friendly error messages
+- Keep the SSE event names consistent: `progress`, `complete`, `error`
 
-## Commands
+### Do Not
 
-Commands will be documented here once the apps are initialized.
-
-### Mobile (`apps/mobile`)
-```bash
-bun run ios        # Start iOS simulator
-bun run start      # Start Expo dev server
-```
-
-**Environment Variables** (`.env`):
-- `EXPO_PUBLIC_USE_MOCK=true` - Use mock API for development
-- `EXPO_PUBLIC_API_URL=http://localhost:8787` - API endpoint URL
-
-### API (`apps/api`)
-```bash
-bun run dev        # Start local dev server (wrangler)
-bun run deploy     # Deploy to Cloudflare Workers
-bun run typecheck  # Run TypeScript type checking
-```
-
-**Environment Variables** (set via `wrangler secret put`):
-- `AI_GATEWAY_API_KEY` - Vercel AI Gateway API key
-- `TAVILY_API_KEY` - Tavily search API key
-
-**Configuration** (`wrangler.toml`):
-- `AI_MODEL` - Model identifier (default: `anthropic/claude-sonnet-4`)
+- **Never suggest or change AI models** - the user configures models manually via `wrangler.toml`
+- Never hardcode game knowledge - all game info comes from Tavily search
+- Never duplicate information already in README.md

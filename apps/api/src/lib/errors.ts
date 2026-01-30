@@ -14,11 +14,19 @@ export function handleError(error: unknown): {
   response: ErrorResponse;
 } {
   if (error instanceof AppError) {
+    console.log(`[ERROR] AppError - code: ${error.code}, message: ${error.message}`);
     const status = getStatusCode(error.code);
     return {
       status,
       response: { error: { code: error.code, message: error.message } },
     };
+  }
+
+  const errorMessage = error instanceof Error ? error.message : String(error);
+  const errorStack = error instanceof Error ? error.stack : undefined;
+  console.log(`[ERROR] Unknown error: ${errorMessage}`);
+  if (errorStack) {
+    console.log(`[ERROR] Stack: ${errorStack}`);
   }
 
   return {
