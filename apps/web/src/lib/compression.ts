@@ -1,5 +1,5 @@
 import imageCompression from "browser-image-compression";
-import heic2any from "heic2any";
+import { heicTo, isHeic } from "heic-to";
 
 const COMPRESSION_OPTIONS = {
   maxWidthOrHeight: 1080,
@@ -9,32 +9,35 @@ const COMPRESSION_OPTIONS = {
   initialQuality: 0.8,
 };
 
-function isHeicFile(file: File): boolean {
+async function isHeicFile(file: File): Promise<boolean> {
   const type = file.type.toLowerCase();
   const name = file.name.toLowerCase();
-  return (
+  const byExtension =
     type === "image/heic" ||
     type === "image/heif" ||
     name.endsWith(".heic") ||
-    name.endsWith(".heif")
-  );
+    name.endsWith(".heif");
+
+  if (byExtension) return true;
+
+  // Also check file magic bytes for HEIC detection
+  return isHeic(file);
 }
 
 async function convertHeicToJpeg(file: File): Promise<File> {
-  const blob = await heic2any({
+  const blob = await heicTo({
     blob: file,
-    toType: "image/jpeg",
+    type: "image/jpeg",
     quality: 0.9,
   });
-  const resultBlob = Array.isArray(blob) ? blob[0] : blob;
-  return new File([resultBlob], file.name.replace(/\.heic?$/i, ".jpg"), {
+  return new File([blob], file.name.replace(/\.heic?$/i, ".jpg"), {
     type: "image/jpeg",
   });
 }
 
 export async function compressImage(file: File): Promise<string> {
   let processedFile = file;
-  if (isHeicFile(file)) {
+  if (await isHeicFile(file)) {
     processedFile = await convertHeicToJpeg(file);
   }
   const compressedFile = await imageCompression(
