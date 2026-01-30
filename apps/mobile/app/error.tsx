@@ -3,6 +3,7 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import type { ErrorCode } from "@clair-obscur/shared";
 import { ERROR_MESSAGES } from "@clair-obscur/shared";
 import { Button } from "../components/ui/Button";
+import { colors } from "../lib/theme";
 
 export default function ErrorScreen() {
   const { code, image } = useLocalSearchParams<{
@@ -70,13 +71,13 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 24,
     fontWeight: "bold",
-    color: "#fff",
+    color: colors.textBright,
     marginBottom: 12,
     textAlign: "center",
   },
   message: {
     fontSize: 16,
-    color: "#a0a0a0",
+    color: colors.textMuted,
     textAlign: "center",
     paddingHorizontal: 24,
     lineHeight: 24,

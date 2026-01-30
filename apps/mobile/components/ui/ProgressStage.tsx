@@ -1,4 +1,5 @@
 import { View, Text, StyleSheet, ActivityIndicator } from "react-native";
+import { colors } from "../../lib/theme";
 
 type StageStatus = "pending" | "active" | "complete";
 
@@ -12,7 +13,7 @@ export function ProgressStage({ label, status }: ProgressStageProps) {
     <View style={styles.container}>
       <View style={styles.iconContainer}>
         {status === "pending" && <View style={styles.pendingDot} />}
-        {status === "active" && <ActivityIndicator color="#8b5cf6" size="small" />}
+        {status === "active" && <ActivityIndicator color={colors.primary} size="small" />}
         {status === "complete" && <Text style={styles.checkmark}>✓</Text>}
       </View>
       <Text
@@ -45,23 +46,23 @@ const styles = StyleSheet.create({
     width: 12,
     height: 12,
     borderRadius: 6,
-    backgroundColor: "#4a4a5a",
+    backgroundColor: colors.backgroundMuted,
   },
   checkmark: {
     fontSize: 20,
-    color: "#22c55e",
+    color: colors.success,
   },
   label: {
     fontSize: 18,
   },
   pendingLabel: {
-    color: "#6a6a7a",
+    color: colors.textDisabled,
   },
   activeLabel: {
-    color: "#fff",
+    color: colors.textBright,
     fontWeight: "600",
   },
   completeLabel: {
-    color: "#22c55e",
+    color: colors.success,
   },
 });

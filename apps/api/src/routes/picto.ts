@@ -33,7 +33,7 @@ picto.post("/picto-analyses", async (c) => {
         message: "Analyzing image for Pictos...",
       };
       await stream.writeSSE({
-        event: "message",
+        event: "progress",
         data: JSON.stringify(progressAnalyzing),
       });
 
@@ -46,7 +46,7 @@ picto.post("/picto-analyses", async (c) => {
         message: `Found ${pictos.length} Picto(s). Searching for game data...`,
       };
       await stream.writeSSE({
-        event: "message",
+        event: "progress",
         data: JSON.stringify(progressSearching),
       });
 
@@ -59,7 +59,7 @@ picto.post("/picto-analyses", async (c) => {
         message: "Generating allocation suggestions...",
       };
       await stream.writeSSE({
-        event: "message",
+        event: "progress",
         data: JSON.stringify(progressGenerating),
       });
 
@@ -71,7 +71,7 @@ picto.post("/picto-analyses", async (c) => {
         markdown,
       };
       await stream.writeSSE({
-        event: "message",
+        event: "complete",
         data: JSON.stringify(complete),
       });
     } catch (error) {

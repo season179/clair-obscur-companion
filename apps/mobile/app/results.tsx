@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { View, StyleSheet, ScrollView } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { MarkdownView } from "../components/ui/MarkdownView";
@@ -7,14 +8,24 @@ export default function ResultsScreen() {
   const { markdown } = useLocalSearchParams<{ markdown: string }>();
   const router = useRouter();
 
+  useEffect(() => {
+    if (!markdown) {
+      router.replace("/");
+    }
+  }, [markdown, router]);
+
   const handleAnalyzeAnother = () => {
     router.replace("/");
   };
 
+  if (!markdown) {
+    return null;
+  }
+
   return (
     <View style={styles.container}>
       <ScrollView style={styles.scrollView} contentContainerStyle={styles.content}>
-        <MarkdownView content={markdown || ""} />
+        <MarkdownView content={markdown} />
       </ScrollView>
 
       <View style={styles.footer}>

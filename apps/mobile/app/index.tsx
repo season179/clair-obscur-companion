@@ -2,6 +2,7 @@ import { View, StyleSheet, Text } from "react-native";
 import { useRouter } from "expo-router";
 import { useImagePicker } from "../lib/hooks/useImagePicker";
 import { Button } from "../components/ui/Button";
+import { colors } from "../lib/theme";
 
 export default function HomeScreen() {
   const router = useRouter();
@@ -60,13 +61,13 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 32,
     fontWeight: "bold",
-    color: "#fff",
+    color: colors.textBright,
     marginBottom: 16,
     textAlign: "center",
   },
   subtitle: {
     fontSize: 16,
-    color: "#a0a0a0",
+    color: colors.textMuted,
     textAlign: "center",
     paddingHorizontal: 24,
   },

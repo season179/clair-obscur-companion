@@ -25,11 +25,20 @@ If facing magic-heavy enemies, consider swapping:
 - Consider fight mechanics when allocating defensive Pictos
 `;
 
+// Simulate error by passing a tiny image (< 100 bytes base64)
+const MOCK_ERROR_THRESHOLD = 100;
+
 export function analyzeMockImage(
-  _image: string,
+  image: string,
   onEvent: (event: SSEEvent) => void,
   onError: (code: ErrorCode) => void
-): void {
+): () => void {
+  const timeoutIds: ReturnType<typeof setTimeout>[] = [];
+
+  // Simulate error for very small images (useful for testing error flows)
+  const base64Data = image.replace(/^data:image\/\w+;base64,/, "");
+  const simulateError = base64Data.length < MOCK_ERROR_THRESHOLD;
+
   const stages = [
     { stage: "analyzing", message: "Analyzing Pictos in image...", delay: 500 },
     { stage: "searching", message: "Searching for game strategies...", delay: 1500 },
@@ -38,23 +47,48 @@ export function analyzeMockImage(
 
   let totalDelay = 0;
 
-  stages.forEach(({ stage, message, delay }) => {
-    totalDelay += delay;
-    setTimeout(() => {
-      onEvent({
-        type: "progress",
-        stage,
-        message,
-      });
-    }, totalDelay);
-  });
-
-  // Send complete event after all stages
-  totalDelay += 1000;
-  setTimeout(() => {
+  // Always show first stage
+  totalDelay += stages[0].delay;
+  const firstId = setTimeout(() => {
     onEvent({
-      type: "complete",
-      markdown: MOCK_MARKDOWN,
+      type: "progress",
+      stage: stages[0].stage,
+      message: stages[0].message,
     });
   }, totalDelay);
+  timeoutIds.push(firstId);
+
+  if (simulateError) {
+    // Simulate error after first stage
+    totalDelay += 500;
+    const errorId = setTimeout(() => {
+      onError("VISION_FAILED");
+    }, totalDelay);
+    timeoutIds.push(errorId);
+  } else {
+    // Continue with remaining stages
+    stages.slice(1).forEach(({ stage, message, delay }) => {
+      totalDelay += delay;
+      const id = setTimeout(() => {
+        onEvent({
+          type: "progress",
+          stage,
+          message,
+        });
+      }, totalDelay);
+      timeoutIds.push(id);
+    });
+
+    // Send complete event after all stages
+    totalDelay += 1000;
+    const completeId = setTimeout(() => {
+      onEvent({
+        type: "complete",
+        markdown: MOCK_MARKDOWN,
+      });
+    }, totalDelay);
+    timeoutIds.push(completeId);
+  }
+
+  return () => timeoutIds.forEach(clearTimeout);
 }

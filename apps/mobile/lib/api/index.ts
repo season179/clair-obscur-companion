@@ -8,10 +8,10 @@ export function analyzeImage(
   image: string,
   onEvent: (event: SSEEvent) => void,
   onError: (code: ErrorCode) => void
-): void {
+): () => void {
   if (USE_MOCK) {
-    analyzeMockImage(image, onEvent, onError);
+    return analyzeMockImage(image, onEvent, onError);
   } else {
-    analyzeRealImage(image, onEvent, onError);
+    return analyzeRealImage(image, onEvent, onError);
   }
 }

@@ -1,9 +1,10 @@
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState, useRef, useCallback } from "react";
 import { View, StyleSheet, Text } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import type { ProgressStage, SSEEvent, ErrorCode } from "@clair-obscur/shared";
 import { analyzeImage } from "../lib/api";
 import { ProgressStage as ProgressStageComponent } from "../components/ui/ProgressStage";
+import { colors } from "../lib/theme";
 
 type StageStatus = "pending" | "active" | "complete";
 
@@ -25,38 +26,7 @@ export default function ProcessingScreen() {
   });
   const [currentMessage, setCurrentMessage] = useState("Starting analysis...");
 
-  useEffect(() => {
-    if (!image || hasStarted.current) return;
-    hasStarted.current = true;
-
-    const handleEvent = (event: SSEEvent) => {
-      if (event.type === "progress") {
-        setCurrentMessage(event.message);
-        updateStageStatus(event.stage);
-      } else if (event.type === "complete") {
-        setStages({
-          analyzing: "complete",
-          searching: "complete",
-          generating: "complete",
-        });
-        router.replace({
-          pathname: "/results",
-          params: { markdown: event.markdown },
-        });
-      }
-    };
-
-    const handleError = (code: ErrorCode) => {
-      router.replace({
-        pathname: "/error",
-        params: { code, image },
-      });
-    };
-
-    analyzeImage(image, handleEvent, handleError);
-  }, [image, router]);
-
-  const updateStageStatus = (currentStage: ProgressStage) => {
+  const updateStageStatus = useCallback((currentStage: ProgressStage) => {
     setStages((prev) => {
       const newStages = { ...prev };
       const stageOrder: ProgressStage[] = [
@@ -78,7 +48,45 @@ export default function ProcessingScreen() {
 
       return newStages;
     });
-  };
+  }, []);
+
+  const handleEvent = useCallback(
+    (event: SSEEvent) => {
+      if (event.type === "progress") {
+        setCurrentMessage(event.message);
+        updateStageStatus(event.stage);
+      } else if (event.type === "complete") {
+        setStages({
+          analyzing: "complete",
+          searching: "complete",
+          generating: "complete",
+        });
+        router.replace({
+          pathname: "/results",
+          params: { markdown: event.markdown },
+        });
+      }
+    },
+    [router, updateStageStatus]
+  );
+
+  const handleError = useCallback(
+    (code: ErrorCode) => {
+      router.replace({
+        pathname: "/error",
+        params: { code, image },
+      });
+    },
+    [router, image]
+  );
+
+  useEffect(() => {
+    if (!image || hasStarted.current) return;
+    hasStarted.current = true;
+
+    const cleanup = analyzeImage(image, handleEvent, handleError);
+    return cleanup;
+  }, [image, handleEvent, handleError]);
 
   return (
     <View style={styles.container}>
@@ -116,7 +124,7 @@ const styles = StyleSheet.create({
   },
   message: {
     fontSize: 14,
-    color: "#a0a0a0",
+    color: colors.textMuted,
     textAlign: "center",
   },
 });

@@ -1,5 +1,6 @@
 import { StyleSheet } from "react-native";
 import { Markdown } from "@docren/react-native-markdown";
+import { colors } from "../../lib/theme";
 
 interface MarkdownViewProps {
   content: string;
@@ -16,26 +17,26 @@ export function MarkdownView({ content }: MarkdownViewProps) {
 
 const styles = StyleSheet.create({
   body: {
-    color: "#e0e0e0",
+    color: colors.text,
     fontSize: 16,
     lineHeight: 24,
   },
   heading1: {
-    color: "#fff",
+    color: colors.textBright,
     fontSize: 28,
     fontWeight: "bold",
     marginTop: 24,
     marginBottom: 12,
   },
   heading2: {
-    color: "#fff",
+    color: colors.textBright,
     fontSize: 24,
     fontWeight: "bold",
     marginTop: 20,
     marginBottom: 10,
   },
   heading3: {
-    color: "#fff",
+    color: colors.textBright,
     fontSize: 20,
     fontWeight: "600",
     marginTop: 16,
@@ -45,7 +46,7 @@ const styles = StyleSheet.create({
     marginVertical: 8,
   },
   strong: {
-    color: "#fff",
+    color: colors.textBright,
     fontWeight: "bold",
   },
   em: {
@@ -62,55 +63,55 @@ const styles = StyleSheet.create({
   },
   table: {
     borderWidth: 1,
-    borderColor: "#3a3a4a",
+    borderColor: colors.border,
     borderRadius: 8,
     marginVertical: 12,
   },
   thead: {
-    backgroundColor: "#2a2a3a",
+    backgroundColor: colors.backgroundSecondary,
   },
   th: {
     padding: 12,
     fontWeight: "bold",
-    color: "#fff",
+    color: colors.textBright,
   },
   tr: {
     borderBottomWidth: 1,
-    borderBottomColor: "#3a3a4a",
+    borderBottomColor: colors.border,
   },
   td: {
     padding: 12,
-    color: "#e0e0e0",
+    color: colors.text,
   },
   code_inline: {
-    backgroundColor: "#2a2a3a",
-    color: "#8b5cf6",
+    backgroundColor: colors.backgroundSecondary,
+    color: colors.primary,
     paddingHorizontal: 6,
     paddingVertical: 2,
     borderRadius: 4,
     fontFamily: "monospace",
   },
   code_block: {
-    backgroundColor: "#2a2a3a",
+    backgroundColor: colors.backgroundSecondary,
     padding: 12,
     borderRadius: 8,
     marginVertical: 8,
   },
   blockquote: {
-    backgroundColor: "#2a2a3a",
+    backgroundColor: colors.backgroundSecondary,
     borderLeftWidth: 4,
-    borderLeftColor: "#8b5cf6",
+    borderLeftColor: colors.primary,
     paddingLeft: 12,
     paddingVertical: 8,
     marginVertical: 8,
   },
   hr: {
-    backgroundColor: "#3a3a4a",
+    backgroundColor: colors.backgroundTertiary,
     height: 1,
     marginVertical: 16,
   },
   link: {
-    color: "#8b5cf6",
+    color: colors.primary,
     textDecorationLine: "underline",
   },
 });

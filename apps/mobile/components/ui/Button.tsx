@@ -7,6 +7,7 @@ import {
   type ViewStyle,
   type TextStyle,
 } from "react-native";
+import { colors } from "../../lib/theme";
 
 interface ButtonProps {
   title: string;
@@ -43,7 +44,7 @@ export function Button({
       activeOpacity={0.8}
     >
       {loading ? (
-        <ActivityIndicator color={variant === "primary" ? "#1a1a2e" : "#fff"} />
+        <ActivityIndicator color={variant === "primary" ? colors.background : colors.textBright} />
       ) : (
         <Text style={textStyles}>{title}</Text>
       )}
@@ -61,12 +62,12 @@ const styles = StyleSheet.create({
     minHeight: 56,
   },
   primaryButton: {
-    backgroundColor: "#8b5cf6",
+    backgroundColor: colors.primary,
   },
   secondaryButton: {
     backgroundColor: "transparent",
     borderWidth: 2,
-    borderColor: "#8b5cf6",
+    borderColor: colors.primary,
   },
   disabledButton: {
     opacity: 0.5,
@@ -76,10 +77,10 @@ const styles = StyleSheet.create({
     fontWeight: "600",
   },
   primaryText: {
-    color: "#fff",
+    color: colors.textBright,
   },
   secondaryText: {
-    color: "#8b5cf6",
+    color: colors.primary,
   },
   disabledText: {
     opacity: 0.7,

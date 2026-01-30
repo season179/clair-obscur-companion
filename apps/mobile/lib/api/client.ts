@@ -7,7 +7,7 @@ export function analyzeRealImage(
   image: string,
   onEvent: (event: SSEEvent) => void,
   onError: (code: ErrorCode) => void
-): void {
+): () => void {
   const request: PictoAnalysisRequest = {
     image,
     mimeType: "image/jpeg",
@@ -15,7 +15,7 @@ export function analyzeRealImage(
 
   // Use POST request with SSE response
   const es = new EventSource<"progress" | "complete" | "error">(
-    `${API_URL}/api/analyze`,
+    `${API_URL}/v1/picto-analyses`,
     {
       method: "POST",
       headers: {
@@ -70,4 +70,6 @@ export function analyzeRealImage(
     }
     es.close();
   });
+
+  return () => es.close();
 }
